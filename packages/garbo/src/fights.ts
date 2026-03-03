@@ -20,7 +20,6 @@ import {
   itemAmount,
   Location,
   mallPrice,
-  maximize,
   Monster,
   myAdventures,
   myAscensions,
@@ -89,7 +88,6 @@ import {
   maxBy,
   MonsterProperty,
   PocketProfessor,
-  property,
   Robortender,
   set,
   Snapper,
@@ -111,7 +109,6 @@ import {
   crateStrategy,
   doingGregFight,
   gregReady,
-  initializeExtrovermectinZones,
   saberCrateIfSafe,
   shouldClara,
   shouldUnlockIngredients,
@@ -127,10 +124,8 @@ import {
   aprilFoolsRufus,
   asArray,
   bestShadowRift,
-  burnLibrams,
   ESTIMATED_OVERDRUNK_TURNS,
   eventLog,
-  expectedTargetProfit,
   freeRest,
   freeRunConstraints,
   getUsingFreeBunnyBanish,
@@ -152,12 +147,11 @@ import {
   safeRestore,
   setChoice,
   targetingMeat,
-  targetMeat,
   tryFindFreeRunOrBanish,
   userConfirmDialog,
   valueDrops,
 } from "./lib";
-import { freeFightMood, meatMood } from "./mood";
+import { freeFightMood } from "./mood";
 import {
   freeFightOutfit,
   FreeFightOutfitMenuOptions,
@@ -166,7 +160,6 @@ import {
   toSpec,
 } from "./outfit";
 import postCombatActions from "./post";
-import { bathroomFinance, potionSetup } from "./potions";
 import { garboValue } from "./garboValue";
 import { wanderer } from "./garboWanderer";
 import { runTargetFight } from "./target/execution";
@@ -175,6 +168,7 @@ import {
   EmbezzlerFightsQuest,
   FreeFightQuest,
   FreeMimicEggDonationQuest,
+  MeatTargetSetupQuest,
   runGarboQuests,
 } from "./tasks";
 import {
@@ -188,11 +182,6 @@ import {
   possibleFreeGiantSandwormQuestTentacleFights,
 } from "./tasks/freeGiantSandworm";
 import { CopyTargetFight } from "./target/fights";
-import {
-  BuffExtensionQuest,
-  PostBuffExtensionQuest,
-} from "./tasks/buffExtension";
-import { highMeatMonsterCount } from "./turns";
 
 const firstChainMacro = () =>
   Macro.if_(
@@ -247,56 +236,6 @@ const secondChainMacro = () =>
       .trySkill($skill`lecture on relativity`)
       .meatKill(false),
   ).abort();
-
-function meatTargetSetup() {
-  setLocation($location`Friar Ceremony Location`);
-  potionSetup(false);
-  maximize("MP", false);
-  meatMood(true, targetMeat()).execute(highMeatMonsterCount());
-  safeRestore();
-  freeFightMood().execute(50);
-  runGarboQuests([BuffExtensionQuest, PostBuffExtensionQuest]);
-  burnLibrams(400);
-
-  bathroomFinance(highMeatMonsterCount());
-
-  if (SourceTerminal.have()) {
-    SourceTerminal.educate([$skill`Extract`, $skill`Digitize`]);
-  }
-  if (
-    !get("_cameraUsed") &&
-    !have($item`shaking 4-d camera`) &&
-    expectedTargetProfit() > mallPrice($item`4-d camera`)
-  ) {
-    property.withProperty("autoSatisfyWithCloset", true, () =>
-      retrieveItem($item`4-d camera`),
-    );
-  }
-
-  if (
-    !get("_iceSculptureUsed") &&
-    !have($item`ice sculpture`) &&
-    expectedTargetProfit() >
-      (mallPrice($item`snow berries`) + mallPrice($item`ice harvest`)) * 3
-  ) {
-    property.withProperty("autoSatisfyWithCloset", true, () => {
-      cliExecute("refresh inventory");
-      retrieveItem($item`unfinished ice sculpture`);
-    });
-  }
-
-  if (
-    !get("_enamorangs") &&
-    !itemAmount($item`LOV Enamorang`) &&
-    expectedTargetProfit() > 20000
-  ) {
-    retrieveItem($item`LOV Enamorang`);
-  }
-
-  if (doingGregFight()) {
-    initializeExtrovermectinZones();
-  }
-}
 
 function startWandererCounter() {
   const nextFight = getNextCopyTargetFight();
@@ -417,7 +356,7 @@ export function dailyFights(): void {
     withStash($items`Spooky Putty sheet`, () => {
       // check if user wants to wish for the copy target before doing setup
       if (!getNextCopyTargetFight()) return;
-      meatTargetSetup();
+      runGarboQuests([MeatTargetSetupQuest]);
       if (targetingMeat()) runGarboQuests([EmbezzlerFightsQuest]);
 
       // PROFESSOR COPIES
