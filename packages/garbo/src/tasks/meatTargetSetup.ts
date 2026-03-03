@@ -37,12 +37,9 @@ import {
   shouldBathroomFinance,
 } from "../potions";
 import { highMeatMonsterCount } from "../turns";
-import {
-  doingGregFight,
-  initializeExtrovermectinZones,
-} from "../resources/extrovermectin";
 import { GarboTask } from "./engine";
 import { BuffExtensionQuest, PostBuffExtensionQuest } from "./buffExtension";
+import { InitializeExtrovermectinQuest } from "./extrovermectin";
 
 const MeatTargetSetupTasks: GarboTask[] = [
   {
@@ -131,14 +128,7 @@ const MeatTargetSetupTasks: GarboTask[] = [
     spendsTurn: false,
     limit: { skip: 1 },
   },
-  {
-    name: "Initialize Extrovermectin Zones",
-    ready: () => doingGregFight(),
-    completed: () => get("beGregariousFightsLeft") > 0,
-    do: () => initializeExtrovermectinZones(),
-    spendsTurn: false,
-    limit: { skip: 1 },
-  },
+  ...InitializeExtrovermectinQuest.tasks,
 ];
 
 export const MeatTargetSetupQuest: Quest<GarboTask> = {

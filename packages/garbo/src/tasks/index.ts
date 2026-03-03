@@ -10,6 +10,7 @@ export { FreeMimicEggDonationQuest } from "./freeEggDonation";
 export { PostFreeFightQuest } from "./postFreeFight";
 export { SetupTargetCopyQuest } from "./target";
 export { DailySeaQuest } from "./dailySea";
+export { InitializeExtrovermectinQuest } from "./extrovermectin";
 export { MeatTargetSetupQuest } from "./meatTargetSetup";
 export { PostQuest } from "./post";
 export { QuestStartersQuest } from "./questStarters";
