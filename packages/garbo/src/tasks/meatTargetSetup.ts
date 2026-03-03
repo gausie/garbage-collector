@@ -5,8 +5,10 @@ import {
   mallPrice,
   maximize,
   myMp,
+  print,
   retrieveItem,
   setLocation,
+  use,
 } from "kolmafia";
 import {
   $effect,
@@ -19,14 +21,21 @@ import {
   property,
   SourceTerminal,
 } from "libram";
+import { acquire } from "../acquire";
 import {
   burnLibrams,
   expectedTargetProfit,
+  HIGHLIGHT,
   safeRestore,
   targetMeat,
 } from "../lib";
 import { freeFightMood, meatMood } from "../mood";
-import { bathroomFinance, potionSetup, potionSetupCompleted } from "../potions";
+import {
+  bathroomFinanceGross,
+  potionSetup,
+  potionSetupCompleted,
+  shouldBathroomFinance,
+} from "../potions";
 import { highMeatMonsterCount } from "../turns";
 import {
   doingGregFight,
@@ -62,8 +71,17 @@ const MeatTargetSetupTasks: GarboTask[] = [
   },
   {
     name: "Bathroom Finance",
+    ready: () => shouldBathroomFinance(highMeatMonsterCount()),
     completed: () => have($effect`Buy!  Sell!  Buy!  Sell!`),
-    do: () => bathroomFinance(highMeatMonsterCount()),
+    do: () => {
+      const greenspan = $item`Uncle Greenspan's Bathroom Finance Guide`;
+      const gross = bathroomFinanceGross(highMeatMonsterCount());
+      acquire(1, greenspan, gross, false);
+      if (itemAmount(greenspan) > 0) {
+        print(`Using ${greenspan}!`, HIGHLIGHT);
+        use(greenspan);
+      }
+    },
     spendsTurn: false,
     limit: { skip: 1 },
   },

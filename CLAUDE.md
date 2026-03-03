@@ -46,13 +46,12 @@ Functions called directly from the KoLmafia Java runtime. Import anything you ne
 
 ```typescript
 import {
-  adv1, buy, canEquip, cliExecute, equip, get, have, Item, mallPrice,
+  adv1, buy, canEquip, cliExecute, equip, have, Item, mallPrice,
   maximize, myAdventures, myFamiliar, print, retrieveItem, use, visitUrl,
   // ... hundreds more
 } from "kolmafia";
 ```
 
-- `get(property)` / `set(property, value)` — read/write KoLmafia preferences
 - Properties prefixed with `_` (e.g. `_freePillKeeperUsed`) reset each day
 - `print(msg, color?)` — prints to KoLmafia's CLI output
 - `abort(msg)` — stops execution with an error

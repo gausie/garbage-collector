@@ -14,7 +14,6 @@ import {
   historicalPrice,
   inebrietyLimit,
   Item,
-  itemAmount,
   itemDropsArray,
   itemType,
   Location,
@@ -851,9 +850,7 @@ export function potionSetup(targetsOnly: boolean, avoidStats = false): void {
  * Uses a Greenspan iff profitable; does not account for PYEC/LTC, or running out of adventures with the ascend flag.
  * @param targets Do we want to account for targets when calculating the value of bathroom finance?
  */
-export function bathroomFinance(targets: number): void {
-  if (have($effect`Buy!  Sell!  Buy!  Sell!`)) return;
-
+export function bathroomFinanceGross(targets: number): number {
   // Average meat % for targets is sum of arithmetic series, 2 * sum(1 -> targets)
   const averageTargetGross = (targetMeat() * 2 * (targets + 1)) / 2 / 100;
   const targetGross = averageTargetGross * targets;
@@ -863,14 +860,14 @@ export function bathroomFinance(targets: number): void {
   const averageTouristGross = (baseMeat() * 2 * (100 + targets + 1)) / 2 / 100;
   const touristGross = averageTouristGross * tourists;
 
-  const greenspan = $item`Uncle Greenspan's Bathroom Finance Guide`;
-  if (touristGross + targetGross > mallPrice(greenspan)) {
-    acquire(1, greenspan, touristGross + targetGross, false);
-    if (itemAmount(greenspan) > 0) {
-      print(`Using ${greenspan}!`, HIGHLIGHT);
-      use(greenspan);
-    }
-  }
+  return touristGross + targetGross;
+}
+
+export function shouldBathroomFinance(targets: number): boolean {
+  return (
+    bathroomFinanceGross(targets) >
+    mallPrice($item`Uncle Greenspan's Bathroom Finance Guide`)
+  );
 }
 
 function triangleNumber(b: number, a = 0) {
