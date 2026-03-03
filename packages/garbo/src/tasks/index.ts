@@ -11,5 +11,6 @@ export { PostFreeFightQuest } from "./postFreeFight";
 export { SetupTargetCopyQuest } from "./target";
 export { DailySeaQuest } from "./dailySea";
 export { PostQuest } from "./post";
+export { QuestStartersQuest } from "./questStarters";
 export { runGarboQuests, runSafeGarboQuests } from "./engine";
 export { EmbezzlerFightsQuest } from "./embezzler";
