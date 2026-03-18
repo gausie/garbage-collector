@@ -8,7 +8,6 @@ import {
   equip,
   getCampground,
   getClanName,
-  guildStoreAvailable,
   handlingChoice,
   haveEquipped,
   inebrietyLimit,
@@ -24,7 +23,6 @@ import {
   print,
   putStash,
   retrieveItem,
-  runChoice,
   setAutoAttack,
   Stat,
   toInt,
@@ -71,7 +69,6 @@ import {
   printEventLog,
   printLog,
   propertyManager,
-  questStep,
   safeRestore,
   targetingMeat,
   userConfirmDialog,
@@ -89,6 +86,7 @@ import {
   EmbezzlerFightsQuest,
   FinishUpQuest,
   PostQuest,
+  QuestStartersQuest,
   runGarboQuests,
   runSafeGarboQuests,
   SetupTargetCopyQuest,
@@ -505,30 +503,7 @@ export function main(argString = ""): void {
 
     safeRestore();
 
-    if (questStep("questM23Meatsmith") === -1) {
-      visitUrl("shop.php?whichshop=meatsmith&action=talk");
-      runChoice(1);
-    }
-    if (questStep("questM24Doc") === -1) {
-      visitUrl("shop.php?whichshop=doc&action=talk");
-      runChoice(1);
-    }
-    if (questStep("questM25Armorer") === -1) {
-      visitUrl("shop.php?whichshop=armory&action=talk");
-      runChoice(1);
-    }
-
-    // unlock the sea
-    if (myLevel() >= 11 && questStep("questS01OldGuy") === -1) {
-      visitUrl("place.php?whichplace=sea_oldman&action=oldman_oldman");
-    }
-    if (
-      myClass() === $class`Seal Clubber` &&
-      !have($skill`Furious Wallop`) &&
-      guildStoreAvailable()
-    ) {
-      visitUrl("guild.php?action=buyskill&skillid=32", true);
-    }
+    runSafeGarboQuests([QuestStartersQuest]);
     const stashItems = $items`repaid diaper, Buddy Bjorn, Crown of Thrones, Pantsgiving, mafia pointer finger ring, Mayflower bouquet`;
     if (
       myInebriety() <= inebrietyLimit() &&
